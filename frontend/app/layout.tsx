@@ -26,7 +26,7 @@ const themeScript = `try{var t=localStorage.getItem("ng-theme");if(t!=="light"&&
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="sq" className={`${sora.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang="sq" translate="no" className={`${sora.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
