@@ -154,8 +154,16 @@ async function openCall(browser: Browser, request: APIRequestContext, label: str
   return { call, host, candidate, detail, candidateJoins, hostJoins, run };
 }
 
-/** Real frames from the other side: the remote tile is the one <video> that is not muted. */
-const remoteFrames = (page: Page) => page.evaluate(() => [...document.querySelectorAll("video")].some((video) => !video.muted && video.videoWidth > 0));
+/** Real frames from the other side: the remote tile is the <video> that shows the same stream as the (hidden) <audio>. */
+const remoteFrames = (page: Page) =>
+  page.evaluate(() => {
+    const remote = (document.querySelector("audio")?.srcObject as MediaStream | null)?.id;
+    return !!remote && [...document.querySelectorAll("video")].some((video) => (video.srcObject as MediaStream | null)?.id === remote && video.videoWidth > 0);
+  });
+
+/** How many media elements are making sound from a stream with audio. One: two unmuted elements on the same stream double the voice. */
+const audibleElements = (page: Page) =>
+  page.evaluate(() => [...document.querySelectorAll<HTMLMediaElement>("video,audio")].filter((el) => !el.muted && !el.paused && ((el.srcObject as MediaStream | null)?.getAudioTracks().length ?? 0) > 0).length);
 
 // The one flow the whole product exists for, with nothing stubbed: the host's room, the candidate's consent and lobby, the
 // signaling socket, WebRTC media both ways, a screen share started and stopped mid-call, signals reaching the host live,
@@ -180,6 +188,8 @@ for (const first of ["candidate", "host"] as const) {
       await expect(candidate.getByText("Host-i u lidh", { exact: true })).toBeVisible({ timeout: 30_000 });
       await expect.poll(() => remoteFrames(host), { timeout: 30_000, message: "the candidate's camera reaches the host" }).toBe(true);
       await expect.poll(() => remoteFrames(candidate), { timeout: 30_000, message: "the host's camera reaches the candidate" }).toBe(true);
+      await expect.poll(() => audibleElements(host), { message: "the candidate's voice plays once on the host's side" }).toBe(1);
+      await expect.poll(() => audibleElements(candidate), { message: "the host's voice plays once on the candidate's side" }).toBe(1);
 
       // Sharing the screen mid-call is a second negotiation on a connection that is already up: the host gets a new tile, and
       // it goes away again when the candidate stops.

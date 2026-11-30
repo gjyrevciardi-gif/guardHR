@@ -520,8 +520,9 @@ export function MeetingRoom({ token, role, session, onFinish, sessionId, backHre
   const otherName = hostView ? session.candidate_name : "Host-i";
   const showRail = !hostView || !focusMode;
 
+  // The remote camera <video> is muted on purpose: its stream's sound plays through the hidden <audio> element, and two unmuted elements on one stream double the voice.
   const tiles: Record<TileId, { label: string; videoRef: React.RefObject<HTMLVideoElement | null>; hasVideo: boolean; offText: string; speaking: boolean; muted: boolean; screen: boolean; visible: boolean }> = {
-    remoteCamera: { label: otherName, videoRef: remoteVideoRef, hasVideo: !!remoteCameraStream, offText: connected ? "Kamera e fikur" : `Duke pritur ${otherName}…`, speaking: remoteSpeaking, muted: false, screen: false, visible: true },
+    remoteCamera: { label: otherName, videoRef: remoteVideoRef, hasVideo: !!remoteCameraStream, offText: connected ? "Kamera e fikur" : `Duke pritur ${otherName}…`, speaking: remoteSpeaking, muted: true, screen: false, visible: true },
     remoteScreen: { label: hostView ? "Ekrani i kandidatit" : "Ekrani i host-it", videoRef: remoteScreenRef, hasVideo: !!remoteScreenStream, offText: "", speaking: false, muted: false, screen: true, visible: !!remoteScreenStream },
     localCamera: { label: "Ti", videoRef: localVideoRef, hasVideo: !!localStream && cameraEnabled, offText: localStream ? "Kamera e fikur" : "Kamera nuk është hapur", speaking: localSpeaking, muted: true, screen: false, visible: true },
     localScreen: { label: "Ekrani yt", videoRef: localScreenRef, hasVideo: !!screenStream, offText: "", speaking: false, muted: true, screen: true, visible: !!screenStream },
